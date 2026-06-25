@@ -15,8 +15,12 @@ return new class extends Migration
             $table->id();
             $table->string('title');
             $table->text('description')->nullable();
-            $table->enum('status', ['pending', 'done'])->default('pending');
-            $table->date('deadline')->nullable();
+
+            // 💡 CHANGE THIS LINE TO MATCH THE CONTROLLER SCHEMA:
+            $table->date('due_date')->nullable();
+
+            $table->string('status')->default('pending');
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->timestamps();
         });
     }

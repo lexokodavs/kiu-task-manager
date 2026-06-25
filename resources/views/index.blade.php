@@ -1,36 +1,29 @@
-@extends('layouts.app')
-
-@section('content')
-    <h1>KIU Student Task Manager</h1>
-
-    <!-- Create Task Form -->
-    <form action="{{ route('tasks.store') }}" method="POST" class="card card-body mb-4">
-        @csrf
-        <div class="mb-3">
-            <input type="text" name="title" class="form-control" placeholder="Task Title" required>
-        </div>
-        <div class="mb-3">
-            <textarea name="description" class="form-control" placeholder="Description"></textarea>
-        </div>
-        <div class="mb-3">
-            <input type="date" name="deadline" class="form-control">
-        </div>
-        <button class="btn btn-primary">Add Task</button>
-    </form>
-
-    <!-- Task List -->
-    <ul class="list-group">
+<ul class="list-group">
         @foreach($tasks as $task)
             <li class="list-group-item d-flex justify-content-between align-items-center">
                 <div>
                     <strong style="{{ $task->status == 'done' ? 'text-decoration: line-through' : '' }}">
                         {{ $task->title }}
                     </strong>
-                    <small class="text-muted d-block">Deadline: {{ $task->deadline }}</small>
+
+                    @if($task->description)
+                        <p class="text-muted mb-1 small" style="margin-top: 4px;">
+                            {{ $task->description }}
+                        </p>
+                    @endif
+
+                    <div class="mb-1" style="margin-top: 6px;">
+                        @foreach($task->tags as $tag)
+                            <span class="badge bg-secondary me-1">{{ $tag->name }}</span>
+                        @endforeach
+                    </div>
+
+                    <small class="text-muted d-block" style="margin-top: 4px;">
+                        Deadline: {{ $task->due_date ?? 'No deadline' }}
+                    </small>
                 </div>
 
                 <div class="d-flex gap-2">
-                    <!-- Toggle Status -->
                     <form action="{{ route('tasks.update', $task) }}" method="POST">
                         @csrf @method('PATCH')
                         <button class="btn btn-sm {{ $task->status == 'done' ? 'btn-success' : 'btn-warning' }}">
@@ -38,7 +31,6 @@
                         </button>
                     </form>
 
-                    <!-- Delete -->
                     <form action="{{ route('tasks.destroy', $task) }}" method="POST">
                         @csrf @method('DELETE')
                         <button class="btn btn-sm btn-danger">Delete</button>
